@@ -1,54 +1,70 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CotaCSS · Inspector visual para Safari</title>
-<meta name="description" content="Selecciona un elemento, mide la distancia al siguiente y copia su CSS. Prueba CotaCSS en el navegador sin instalar nada.">
+<title>CotaCSS · Inspector de CSS y HTML para Chrome, Edge, Firefox y Safari</title>
+<meta name="description" content="Copia el HTML de una página, mide distancias y extrae colores en tu navegador. Prueba CotaCSS gratis sin instalar nada o descarga la extensión para ordenador.">
+<link rel="canonical" href="https://danielcontrerasmembrilla91-sys.github.io/cotacss/">
+<meta property="og:title" content="CotaCSS · Inspecciona estilos y copia el HTML">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Prueba la demo interactiva sin instalar nada. Mide espacios, guarda paletas y copia código.">
+<meta property="og:url" content="https://danielcontrerasmembrilla91-sys.github.io/cotacss/">
+<meta property="og:image" content="https://danielcontrerasmembrilla91-sys.github.io/cotacss/icon.png">
+<meta name="theme-color" content="#f9f8ff">
 <link rel="icon" href="icon.png">
-<style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;color:#19181e;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f9f8ff}a{color:inherit;text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #7746ff;outline-offset:6px}
-header,footer,.row,.logo,.links,.actions,.topline,.controls{display:flex;align-items:center}header,footer,.row,.topline{justify-content:space-between}
-header,main,footer{width:min(1280px,91vw);margin:auto}header{height:88px;border-bottom:1px solid #dbd8e6}header a,footer a{text-decoration:none}a:hover{text-decoration:underline}
-.logo{gap:9px;font-weight:720;font-size:23px;letter-spacing:-.9px}.logo img{width:37px;height:37px}.links{gap:32px;font-size:15px;font-weight:550}
-.hero{text-align:center;padding:clamp(42px,5vw,85px) 0 46px;position:relative}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(60px,7vw,100px);line-height:1.04;letter-spacing:-.077em;font-weight:680}
-h1 span{display:inline-block;position:relative;background:#e8e0ff;color:#5830bd;border:2px solid #885deb;margin:0 .06em;padding:0 .08em .06em;line-height:1}
-h1 i{width:9px;height:9px;position:absolute;border:1.8px solid #895dea;background:white}i:nth-child(1){top:-5px;left:-5px}i:nth-child(2){bottom:-5px;left:-5px}i:nth-child(3){top:-5px;right:-5px}i:nth-child(4){bottom:-5px;right:-5px}
-.hero p{margin:25px auto;max-width:595px;color:#565260;font-size:clamp(18px,1.52vw,22px);line-height:1.4;letter-spacing:-.4px;text-wrap:balance}
-.actions{justify-content:center;gap:12px;flex-wrap:wrap}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;color:white;background:#211e2c;font-weight:600;letter-spacing:-.2px;text-decoration:none;padding:15px 24px;font-size:16px;transition:background .16s}
-.cta:hover{background:#47307c;text-decoration:none}.ghost{color:#262230;background:transparent;border:1px solid #c8c3d6}.ghost:hover{background:#ece7fb}.cta svg{width:20px;height:20px}
-.frame{border-radius:24px;padding:12px;background:#d9ccff;box-shadow:0 12px 40px #24135010}
-.topline{padding:5px 13px 15px;gap:12px;font-size:14px}.topline a{font-weight:550}.topline b{font-weight:650}
-.screen{background:#f7f6f1;overflow:hidden;border-radius:15px;box-shadow:0 0 0 1px #10052812}iframe{display:block;width:100%;height:780px;border:0}
-section.info{max-width:940px;margin:90px auto;display:grid;grid-template-columns:1fr 1.15fr;gap:9%}
-h2{font-size:clamp(38px,3.8vw,56px);line-height:1.04;letter-spacing:-.055em;font-weight:660}h3{font-size:20px;letter-spacing:-.4px;margin-bottom:8px}.info p{color:#5d5966;margin:18px 0;max-width:435px}
-details{border-bottom:1px solid #d6d1df;padding:16px 0}details:first-child{padding-top:0}summary{cursor:pointer;list-style:none;font-size:19px;font-weight:600;letter-spacing:-.35px}summary::-webkit-details-marker{display:none}summary::after{content:"+";float:right;color:#6139c5}details[open] summary::after{content:"−"}ol{padding-left:22px;color:#4e495a}li{margin:9px 0}.guide{font-size:14px}
-footer{padding:28px 0;border-top:1px solid #d9d4e4;font-size:14px;gap:20px}
-@media(min-width:710px) and (max-width:1160px){iframe{width:135%;height:860px;transform:scale(.74);transform-origin:top left}.screen{height:636.4px}}
-@media(max-width:709px){.hero{padding:44px 0 32px}.links{gap:14px;font-size:14px}.links a:nth-child(2){display:none}header{height:70px}.logo{font-size:20px;gap:4px}.logo img{width:30px;height:30px}h1{font-size:clamp(42px,10.6vw,65px)}.hero p{margin:17px auto 23px;font-size:17px}.cta{font-size:15px;padding:14px 18px}.frame{padding:7px;border-radius:17px}.topline{padding:8px 7px 12px;align-items:flex-start;line-height:1.3}.topline b{display:block}.topline span{max-width:205px}.topline a{text-align:right}iframe{height:80svh;min-height:570px;max-height:820px}.screen{border-radius:12px}section.info{margin:54px auto;grid-template-columns:1fr;gap:32px}.info p{margin:14px 0}footer{flex-wrap:wrap}.actions{gap:9px}.actions .cta{flex:1;white-space:nowrap;min-width:145px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head>
+<link rel="stylesheet" href="cota.css">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
+<script defer src="cota.js"></script>
+</head>
 <body><header><a class="logo" href="./"><img src="icon.png" alt="">CotaCSS</a><nav class="links"><a href="#demo">Demo</a><a href="#prueba">Instalación</a><a href="#privacidad">Privacidad</a></nav></header>
 <main>
 <section class="hero"><h1>El <span>CSS<i></i><i></i><i></i><i></i></span> a un clic.</h1>
-<p>Selecciona un elemento en Safari, mide el espacio que lo separa del siguiente y copia sus estilos.</p>
-<div class="actions"><a class="cta" href="demo.html">Probar la demo</a><a href="#prueba" class="cta ghost">Descargar beta</a></div>
+<p>Mide distancias, extrae colores y copia el CSS de un botón o el HTML de toda la página.</p>
+<div class="actions"><a class="cta" href="demo.html">Probar sin instalar</a><a href="#prueba" class="cta ghost">Descargar beta</a></div>
+<p class="support"><a href="#chrome">Google Chrome</a> · <a href="#edge">Edge</a> · <a href="#firefox">Firefox</a> · <a href="#safari">Safari</a> · <a href="#otros">Brave, Opera y Vivaldi</a></p>
 </section>
 <section class="frame" id="demo"><div class="topline"><span><b>Demo interactiva</b> · Pulsa «Medir» y elige «Vera Sol».</span><a href="demo.html">Pantalla completa</a></div>
 <div class="screen"><iframe title="Demo de CotaCSS en una ficha de disco" src="demo.html"></iframe></div></section>
-<section id="prueba" class="info"><div><h2>Prueba CotaCSS en tu Mac.</h2><p>La demo funciona sin instalación. Para probar otras webs en Safari de escritorio, descarga la extensión de desarrollo. Es gratuita y temporal.</p>
-<a class="cta" href="CotaCSS-0.2.0.zip" download="CotaCSS-0.2.0.zip">Descargar ZIP · 0.2.0</a><p class="guide">Versión de prueba sin firma de distribución. Aún no está en la App Store.</p></div>
-<div>
-<details open><summary>Cómo añadirla a Safari</summary>
-<ol><li>Abre Safari en el Mac. Ve a Ajustes → Avanzado y muestra las funciones para desarrolladores web.</li>
-<li>En Ajustes → Desarrollador, pulsa «Añadir extensión temporal» y elige el ZIP o la carpeta descomprimida.</li>
+<section id="prueba" class="info"><div><h2>En tu navegador.</h2>
+<p>Usa la demo desde el móvil o el ordenador. Para inspeccionar otras páginas, descarga la beta gratuita y sigue los pasos de tu navegador de escritorio.</p>
+<a class="cta" href="CotaCSS-0.3.0.zip" download="CotaCSS-0.3.0.zip">Descargar ZIP · 0.3.0</a>
+<p class="guide">Instalación manual. Esta beta todavía no se distribuye en las tiendas de extensiones.</p>
+<h3>Cómo copiar una página</h3>
+<p>Abre una web, pulsa el icono de CotaCSS y elige <strong>Página → Copiar página</strong>. Pega el resultado en tu editor. Para guardar el código en archivos, elige <strong>Guardar HTML</strong> o <strong>Descargar ZIP</strong>.</p>
+<a class="guide" href="demo.html#pagina">Probar la copia de HTML en la demo →</a>
+</div><div>
+<details class="guidebox" name="browser" id="chrome" open><summary>Google Chrome</summary>
+<ol><li>Descarga y descomprime el ZIP en una carpeta que vayas a conservar.</li>
+<li>Escribe <code>chrome://extensions</code> en la barra de direcciones. Activa «Modo de desarrollador».</li>
+<li>Pulsa «Cargar descomprimida» y selecciona la carpeta que contiene <code>manifest.json</code>.</li>
+<li>Abre una web normal, como Google o Bing. Pulsa el icono de extensiones y elige CotaCSS.</li></ol>
+<a class="guide" href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked">Guía de Google Chrome</a></details>
+<details class="guidebox" name="browser" id="edge" ><summary>Microsoft Edge</summary>
+<ol><li>Descarga y descomprime el ZIP en una carpeta que vayas a conservar.</li>
+<li>Escribe <code>edge://extensions</code> en la barra de direcciones. Activa «Modo de desarrollador».</li>
+<li>Pulsa «Cargar descomprimida» y selecciona la carpeta que contiene <code>manifest.json</code>.</li>
+<li>Abre una web normal, como Google o Bing. Pulsa el icono de extensiones y elige CotaCSS.</li></ol>
+<a class="guide" href="https://learn.microsoft.com/es-es/microsoft-edge/extensions-chromium/getting-started/extension-sideloading">Guía de Microsoft Edge</a></details>
+<details class="guidebox" name="browser" id="firefox"><summary>Mozilla Firefox</summary>
+<ol><li>Escribe <code>about:debugging</code> en la barra de direcciones y elige «Este Firefox».</li>
+<li>Pulsa «Cargar complemento temporal» y selecciona el ZIP de CotaCSS o el archivo <code>manifest.json</code> de la carpeta descomprimida.</li>
+<li>Abre una web y activa CotaCSS desde el menú de extensiones. Al reiniciar Firefox tendrás que volver a cargar la beta.</li></ol>
+<a class="guide" href="https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/">Guía de Firefox</a></details>
+<details class="guidebox" name="browser" id="safari"><summary>Safari para Mac</summary>
+<ol><li>Desde Safari, abre Ajustes → Avanzado y muestra las funciones para desarrolladores web.</li>
+<li>En Ajustes → Desarrollador, pulsa «Añadir extensión temporal» y selecciona el ZIP o la carpeta descomprimida.</li>
 <li>Revisa el aviso de Safari sobre extensiones sin firmar. Si aceptas, abre una web y pulsa el icono de CotaCSS.</li></ol>
-<p>El permiso para extensiones sin firmar puede afectar a otras extensiones. Si prefieres conservar tus ajustes, utiliza la demo.</p>
+<p>Este ajuste también puede afectar a otras extensiones. La instalación dura hasta que cierres Safari o pasen 24 horas.</p>
 <a class="guide" href="https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension">Guía de Apple</a></details>
+<details class="guidebox" name="browser" id="otros"><summary>Brave, Opera y Vivaldi</summary>
+<ol><li>Descomprime el ZIP. Abre el gestor de extensiones de tu navegador desde el menú principal.</li>
+<li>Activa el modo de desarrollador. Elige la opción para cargar una extensión descomprimida y selecciona la carpeta que contiene <code>manifest.json</code>.</li>
+<li>Abre una web y pulsa el icono de CotaCSS en el menú de extensiones.</li></ol></details>
+<details id="codigo"><summary>¿Qué incluye la copia?</summary>
+<p>El HTML refleja el documento principal en ese momento, incluidos los estilos y scripts internos. Puede contener cambios de otras extensiones. Los archivos externos conservan sus enlaces.</p>
+<p>El ZIP añade las hojas CSS y scripts JS enlazados que el navegador permita leer. Consulta <code>archivos.json</code> para ver cuáles se guardaron. Se intentan hasta 64 recursos directos, con un máximo de 5 MiB por recurso y 30 MiB en total.</p>
+<p>Quedan fuera las imágenes externas, las fuentes, los documentos dentro de marcos, el código del servidor y las bases de datos. Una web dinámica puede necesitar su servidor para funcionar. Usa el código con permiso.</p></details>
 <details><summary>¿Qué CSS puedo copiar?</summary><p>CotaCSS recoge estilos calculados al tamaño actual de tu ventana. Incluye tipografía, colores, bordes y espaciado. La paleta extrae hasta 24 colores CSS de una muestra de 1.500 elementos. Los píxeles de fotografías y las reglas adaptativas quedan fuera.</p></details>
-<details id="privacidad"><summary>¿Qué datos se guardan?</summary><p>La extensión analiza el contenido en la pestaña en la que pulsas el icono. No envía la página a servidores ni guarda tu historial. Solo escribe en el portapapeles al pulsar una opción de copia. Esta demo no necesita cuenta ni incorpora analítica propia.</p></details>
+<details id="privacidad"><summary>¿Qué datos se guardan?</summary><p>CotaCSS actúa en la pestaña en la que pulsas su icono. No recopila historial ni envía el HTML a un servidor. La opción ZIP solicita los CSS y JS enlazados a sus servidores de origen, sin cookies ni credenciales. Esta demo no usa analítica propia.</p>
+<p>La copia omite los valores de los campos de texto y contraseña, pero la página puede incluir otros datos privados. Revisa los archivos en un editor antes de compartirlos o ejecutarlos.</p></details>
 </div></section>
-</main><footer><strong>CotaCSS · Beta 0.2.0</strong><a href="demo.html">Abrir demo interactiva</a></footer>
-<script>
-function showPrivacy(){if(location.hash==="#privacidad") document.getElementById("privacidad").open=true}
-addEventListener("hashchange",showPrivacy);showPrivacy();
-</script></body></html>
+</main><footer><strong>CotaCSS · Beta 0.3.0</strong><a href="demo.html">Abrir demo interactiva</a></footer>
+</body></html>

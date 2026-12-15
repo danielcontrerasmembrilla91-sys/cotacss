@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head><meta name="color-scheme" content="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CotaCSS · Demo interactiva</title>
+<title>CotaCSS · Prueba el inspector de CSS y HTML en tu navegador</title>
+<meta name="description" content="Mide la separación entre dos textos, copia el CSS de un botón o exporta el HTML de esta ficha de vinilo. Prueba CotaCSS gratis sin instalar la extensión.">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#191a19;--accent:#ea4d24;--line:#d5d3cb;--paper:#f7f6f1}
@@ -54,12 +55,28 @@ h2{font-size:21px;font-weight:620;letter-spacing:-.8px;margin:0}
 @media(max-width:1010px){.product{display:flex;flex-direction:column;align-items:flex-start;gap:48px;padding:38px 0}figure{max-width:385px}.info{max-width:440px}header{height:78px}.edition{letter-spacing:0}.tagline{margin-top:20px}}
 @media(max-width:760px){.edition,.wave{display:none}.page{padding:0 16px}.track{gap:10px}}
 @media(max-width:640px){body{padding:0 0 55dvh}.page{padding:0 25px}.edition{display:flex}.product{gap:24px;padding-top:24px}figure{max-width:235px}header{height:60px}.bottom{padding-bottom:55dvh}}
+.get{color:inherit;font-size:13px;font-weight:600;letter-spacing:-.3px;text-underline-offset:4px}
+@media(min-width:641px) and (max-width:1010px){
+  .product{flex-direction:column-reverse;gap:24px;padding-top:22px}
+  .details{width:100%}header{height:64px}.edition{display:none}h1{margin-top:22px}
+  figure{max-width:290px}.get{font-size:12px}
+}
+@media(max-width:640px){
+  .page{padding:0 16px}.product{display:grid;grid-template-columns:32% 1fr;gap:0 15px;align-items:center;padding-top:18px}
+  .details{display:contents}figure{grid-column:1;grid-row:1/3}
+  .kicker,.edition{display:none}h1,.artist{grid-column:2}
+  h1{font-size:clamp(34px,10vw,50px);margin:0 0 4px;align-self:end}
+  .artist{font-size:19px;align-self:start;margin-top:0}
+  .info,.actions{grid-column:1/-1}.actions{grid-row:3;margin:16px 0 10px}
+  .info{margin:4px 0}.bottom{padding-bottom:18px}.get{font-size:12px}
+  .mark{font-size:23px}
+}
 @media(prefers-reduced-motion:reduce){.playing .disc{animation:none}}
 </style></head>
 <body>
 <button id="reopen" hidden>Abrir CotaCSS</button>
 <main class="page">
-<header><div class="mark"><i></i>Lado B</div><div class="edition"><i></i>Edición limitada</div></header>
+<header><div class="mark"><i></i>Lado B</div><div class="edition"><i></i>Edición limitada</div><a class="get" data-demo-nav href="https://danielcontrerasmembrilla91-sys.github.io/cotacss/#prueba">Instalar CotaCSS ↗</a></header>
 <section class="product">
 <figure aria-label="Portada de Órbita y disco de vinilo">
 <div class="disc"></div>
@@ -96,6 +113,9 @@ h2{font-size:21px;font-weight:620;letter-spacing:-.8px;margin:0}
 <footer class="bottom"><span><strong>CotaCSS</strong> · Demo interactiva</span><span>Pulsa «Elegir otro» para explorar la página.</span></footer>
 </main>
 <script>
+if(window.self!==window.top)document.querySelector("[data-demo-nav]")?.remove();
+document.getElementById("orbit").replaceChildren();
+document.querySelectorAll(".track").forEach(n=>n.remove());
 for(let j=0;j<39;j++){
   const t=j/38,el=document.createElementNS("http://www.w3.org/2000/svg","ellipse");
   for(const [k,v] of Object.entries({cx:244*t-122,cy:0,rx:75+25*Math.sin(t*Math.PI),ry:31+119*Math.sin(t*Math.PI)**.72,"stroke-width":3.35,transform:"rotate("+(t-.5)*36+")"}))el.setAttribute(k,v);
@@ -197,10 +217,151 @@ function openInspector(){
   globalThis.__cotacssCore = {round,px,parse,hex,ratio,gap,cssFor,paletteCSS};
 })();
 
+  // Snapshot the top document in an inert document. Never modify or evaluate the page.
+(() => {
+  "use strict";
+  const bytes = new TextEncoder();
+  const privateKey = /(?:password|passwd|secret|authenticity|csrf|xsrf|session[-_]?id|access[-_]?token|api[-_]?key|authorization|^token$)/i;
+  function clean(root) {
+    for (const n of root.querySelectorAll("input,textarea,option,meta[content],[nonce],[contenteditable],template,iframe[srcdoc]")) {
+      n.removeAttribute("nonce");
+      const type = n.localName;
+      if (type === "input") {
+        if (!/^(?:button|reset|submit|radio|checkbox)$/i.test(n.type) || privateKey.test(n.name))
+          n.removeAttribute("value");
+        n.removeAttribute("checked");
+      }
+      if (type === "option") n.removeAttribute("selected");
+      if (type === "textarea" || (n.hasAttribute("contenteditable") && n.getAttribute("contenteditable")!=="false")) n.textContent="";
+      if (type === "meta" && privateKey.test(n.getAttribute("name")||"")) n.removeAttribute("content");
+      if (type === "iframe") n.removeAttribute("srcdoc");
+      if (type === "template" && n.content) clean(n.content);
+    }
+    for (const n of root.querySelectorAll("[data-token],[data-csrf-token],[data-api-key],[data-access-token]")) {
+      for (const a of ["data-token","data-csrf-token","data-api-key","data-access-token"]) n.removeAttribute(a);
+    }
+  }
+  function snapshot(doc,host,demo) {
+    const inert=doc.implementation.createHTMLDocument("");
+    const html=inert.importNode(doc.documentElement,true);
+    const i=Array.prototype.indexOf.call(doc.documentElement.children,host);
+    if(i>=0) html.children[i].remove();
+    if(demo) html.querySelectorAll("script[data-cotacss-demo],#reopen,[data-demo-nav]").forEach(n=>n.remove());
+    clean(html);
+    const serial=new XMLSerializer();
+    const parts=Array.from(doc.childNodes,n=>n===doc.documentElement ? null : serial.serializeToString(n));
+    const base=doc.baseURI;
+    const refs=[];
+    for(const node of html.querySelectorAll('link[rel~="stylesheet" i][href],script[src]')){
+      const css=node.localName==="link",attr=css?"href":"src";
+      const src=node.getAttribute(attr);
+      if(!src?.trim())continue;
+      try{
+        const u=new URL(src,base);
+        if(!/^https?:$/.test(u.protocol)||u.username||u.password)continue;
+        u.hash="";
+        refs.push({node,attr,url:u.href,ext:css?"css":"js"});
+      }catch{}
+    }
+    const render=()=>parts.map(p=>p===null?html.outerHTML:p).join("\n")+"\n";
+    return {html,refs,render};
+  }
+  // ZIP with UTF-8 filenames and stored entries, no library, remote service or executable.
+  const table=Uint32Array.from({length:256},(_,c)=>{
+    for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);
+    return c>>>0;
+  });
+  function zip(files){
+    const body=[],dir=[];
+    let offset=0,dirSize=0;
+    const u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)];
+    for(const [path,content] of files){
+      const name=bytes.encode(path),data=typeof content==="string"?bytes.encode(content):content;
+      let crc=-1;
+      for(let k=0;k<data.length;k++)crc=table[(crc^data[k])&255]^(crc>>>8);
+      const common=[...u16(20),...u16(2048),...u16(0),...u16(0),...u16(33),...u32(~crc),
+        ...u32(data.length),...u32(data.length),...u16(name.length),0,0];
+      const head=Uint8Array.from([...u32(0x04034b50),...common]);
+      const entry=Uint8Array.from([...u32(0x02014b50),...u16(20),...common,...Array(10).fill(0),...u32(offset)]);
+      body.push(head,name,data);dir.push(entry,name);
+      offset+=head.length+name.length+data.length;dirSize+=entry.length+name.length;
+    }
+    const end=Uint8Array.from([...u32(0x06054b50),0,0,0,0,...u16(files.length),...u16(files.length),...u32(dirSize),...u32(offset),0,0]);
+    return new Blob([...body,...dir,end],{type:"application/zip"});
+  }
+  const LIMIT_FILE=5*1024*1024,LIMIT_TOTAL=30*1024*1024;
+  async function asset(item,signal){
+    const u=new URL(item.url);
+    if([...u.searchParams.keys()].some(k=>privateKey.test(k)||/signature|^key$|^auth$/i.test(k)))throw Error("private");
+    const ctrl=new AbortController(),cancel=()=>ctrl.abort();
+    signal.throwIfAborted();signal.addEventListener("abort",cancel,{once:true});
+    const timer=setTimeout(cancel,7000);
+    try{
+      const response=await fetch(u.href,{credentials:"omit",mode:"cors",referrerPolicy:"no-referrer",redirect:"error",signal:ctrl.signal});
+      const kind=response.headers.get("content-type")||"";
+      if(!response.ok||!response.body||Number(response.headers.get("content-length"))>LIMIT_FILE ||
+        !(item.ext==="css"?/^text\/css\b/i:/^(?:text|application)\/(?:x-)?(?:java|ecma)script\b/i).test(kind))throw Error("unavailable");
+      const reader=response.body.getReader(),pieces=[];
+      let size=0;
+      for(;;){
+        const {done,value}=await reader.read();
+        if(done)break;
+        size+=value.length;
+        if(size>LIMIT_FILE){cancel();throw Error("size")}
+        pieces.push(value);
+      }
+      const result=new Uint8Array(size);let pos=0;
+      for(const chunk of pieces){result.set(chunk,pos);pos+=chunk.length}
+      return result;
+    }finally{clearTimeout(timer);signal.removeEventListener("abort",cancel)}
+  }
+  async function bundle(snap,signal,tick){
+    const list=new Map();
+    for(const ref of snap.refs){
+      const key=ref.ext+" "+ref.url;
+      if(!list.has(key))list.set(key,{url:ref.url,ext:ref.ext,links:[]});
+      list.get(key).links.push(ref);
+    }
+    const jobs=[...list.values()],files=[],log=[];
+    const total=jobs.length,started=Date.now();
+    let next=0,count=0,used=0;
+    async function worker(){
+      while(next<Math.min(64,total)&&Date.now()-started<18000&&used<LIMIT_TOTAL){
+        signal.throwIfAborted();
+        const i=next++,job=jobs[i],path="assets/"+String(i+1).padStart(3,"0")+"."+job.ext;
+        try{
+          const data=await asset(job,signal);
+          if(used+data.length>LIMIT_TOTAL) throw Error("size");
+          used+=data.length;files.push([path,data]);job.path=path;
+          for(const {node,attr} of job.links)node.setAttribute(attr,path);
+        }catch{signal.throwIfAborted()}
+        tick(++count,total);
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(4,total)},worker));
+    signal.throwIfAborted();
+    const saved=files.length;
+    if(saved) {
+      // Keep local paths relative even if the original had a base URL.
+      snap.html.querySelectorAll('base[href]').forEach(n=>n.removeAttribute("href"));
+    }
+    for(const j of jobs){
+      const u=new URL(j.url);
+      log.push({archivo:j.path||null,origen:u.origin+u.pathname});
+      if(!j.path&&saved)for(const {node,attr} of j.links)node.setAttribute(attr,j.url);
+    }
+    files.unshift(["index.html",snap.render()],["archivos.json",JSON.stringify({guardados:saved,enlazados:total-saved,recursos:log},null,2)]);
+    return {blob:zip(files),saved,total};
+  }
+  globalThis.__cotacssPage={snapshot,bundle,zip,clean};
+})();
+
   (() => {
   "use strict";
   const {round,px,parse,hex,ratio,gap,cssFor,paletteCSS} = globalThis.__cotacssCore;
   delete globalThis.__cotacssCore;
+  const {snapshot,bundle}=globalThis.__cotacssPage;
+  delete globalThis.__cotacssPage;
   const demo = true;
   const key = "__cotacssSession_01";
   globalThis[key]?.close();
@@ -232,6 +393,18 @@ function openInspector(){
     .bar button{font-weight:550;font-size:12px;flex:1;padding:8px 3px;color:var(--dim);gap:5px}
     .bar button[aria-pressed=true]{background:#39383f;color:white;box-shadow:0 1px 5px #0004}
     .bar button[aria-pressed=true] svg{color:var(--a)}
+    .bar button{flex:1 1 0;min-width:0;gap:4px;padding:8px 0}
+    .bar button svg{display:none}
+    .bar button[aria-pressed=true] svg{display:block;width:14px;height:14px}
+    .bar button[aria-pressed=true]{flex-grow:1.28}
+    .section .secondary{width:100%;margin-top:4px}
+    button:disabled{opacity:.55;cursor:progress}
+    .preview{font-size:12px;color:var(--a);margin:8px 0 12px}
+    .preview summary{cursor:pointer;padding:6px 0}
+    .preview textarea{height:150px;overflow:auto}
+    .pageStatus{color:#a7e4c4;font-size:12px;margin-top:8px}
+    .pageStatus:empty{display:none}
+    @media(max-width:350px){.bar button[aria-pressed=true] svg,.footer button svg{display:none}.footer .primary,.footer .secondary{padding:10px 5px}}
     .content{border-top:1px solid var(--edge);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#55545b transparent;min-height:0}
     .identity{padding:14px 16px 0;gap:6px}
     .mono,.pill,.size,.code,.token,.tag,.measure,.small{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
@@ -282,6 +455,7 @@ function openInspector(){
   } catch {root.append(sheet)}
   const paths={
     logo:"M3 9V4a1 1 0 0 1 1-1h5M15 3h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5M9 9l12 5-5 2-2 5Z",
+    download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
     pointer:"M4 3l16 7-7 2 5 6-2 2-6-5-2 6Z",
     ruler:"M2 15L15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3",
     colors:"M12 3a9 9 0 1 0 0 18c4 0-1-5 4-5h1c6 0 6-13-5-13ZM7 12h.2M9 8h.2M14 7h.2M17 11h.2",
@@ -463,16 +637,83 @@ function openInspector(){
       foot.append(btn(t("Reiniciar","Restart"),repick,"repeat","secondary"),btn(t("Cambiar B","Change B"),()=>change("measure"),"ruler","primary"))
     }else foot.append(btn(t("Cambiar A","Change A"),repick,"repeat","secondary"))
   }
+  let exporting=null;
+  function showPage(){
+    const part=section(t("Código de la página","Page source"),make("span","pill","HTML"));
+    part.append(make("span","token",location.hostname||"demo.html"),
+      make("p","hint",t("Copia el HTML actual con sus estilos y scripts internos. Los archivos externos conservan sus enlaces.","Copy the current HTML including inline styles and scripts. External files stay linked.")));
+    const note=make("div","muted",t("El HTML puede incluir datos personales. Revisa el código antes de compartirlo.","HTML may contain personal data. Review it before sharing."));
+    const output=make("div","pageStatus");
+    output.setAttribute("role","status");
+    const peek=make("details","preview"),summary=make("summary","",t("Vista previa del HTML","Preview HTML"));
+    peek.append(summary);
+    const getSnapshot=()=>snapshot(document,host,demo);
+    peek.ontoggle=()=>{
+      peek.querySelector("textarea")?.remove();
+      if(!peek.open)return;
+      try{
+        const code=make("textarea","code"),source=getSnapshot().render();
+        code.value=source.slice(0,6000)+(source.length>6000?"\n[…]":"");
+        code.readOnly=true;code.spellcheck=false;code.setAttribute("aria-label",t("Inicio del HTML","Beginning of HTML"));
+        peek.append(code)
+      }catch{output.textContent=t("No se pudo leer este documento.","Unable to read this document.")}
+    };
+    part.append(peek,note);
+    const project=section(t("HTML, CSS y JavaScript","HTML, CSS and JavaScript"));
+    const name="CotaCSS-"+(location.hostname||"demo").replace(/[^a-z0-9._-]/gi,"_").slice(0,90);
+    function save(blob,ext){
+      const url=URL.createObjectURL(blob),link=make("a");
+      link.href=url;link.download=name+"."+ext;link.hidden=true;
+      root.append(link);
+      try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+    }
+    const pack=btn(t("Descargar ZIP","Download ZIP"),async e=>{
+      if(!e.isTrusted||exporting)return;
+      exporting=new AbortController();
+      const job=exporting;
+      const abort=()=>job.abort();
+      signal.addEventListener("abort",abort,{once:true});
+      pack.disabled=true;
+      output.textContent=t("Preparando archivos…","Preparing files…");
+      try{
+        const {blob,saved,total}=await bundle(getSnapshot(),job.signal,(n,m)=>{
+          output.textContent=t("Descargando recursos","Fetching files")+" · "+n+" / "+m;
+        });
+        if(job.signal.aborted)return;
+        save(blob,"zip");
+        output.textContent=total?t("ZIP listo. Archivos externos incluidos","ZIP ready. External files included")+" · "+saved+" / "+total+
+          (saved<total?t(". El resto conserva sus enlaces.",". Remaining files are linked."):""):t("ZIP listo. El HTML está en index.html.","ZIP ready. Inline code is in index.html.");
+        message(t("ZIP preparado","ZIP ready"));
+      }catch{
+        if(!job.signal.aborted)output.textContent=t("No se pudo crear el ZIP. Prueba «Guardar HTML».","ZIP failed. Try Save HTML.");
+      }finally{
+        signal.removeEventListener("abort",abort);
+        if(exporting===job)exporting=null;
+        pack.disabled=false
+      }
+    },"download","secondary");
+    project.append(make("p","hint",t("El ZIP solicita los CSS y JS enlazados sin enviar cookies. Solo incluye los que se puedan leer. No incluye imágenes ni código del servidor.","The ZIP requests linked CSS and JS without cookies. It includes readable files only. Images and server code are excluded.")),pack,output);
+    const act=(fn)=>e=>{
+      if(!e.isTrusted)return;
+      try{fn(getSnapshot().render())}catch{message(t("No se pudo leer el HTML","Unable to read HTML"))}
+    };
+    foot.append(btn(t("Guardar HTML","Save HTML"),act(html=>{
+      save(new Blob([html],{type:"text/html;charset=utf-8"}),"html");
+      message(t("HTML preparado","HTML ready"))
+    }),"download","secondary"),btn(t("Copiar página","Copy page"),act(html=>copy(html)),"copy","primary"));
+  }
   function render(){
+    if(exporting){exporting.abort();exporting=null}
     wrap.lang=english?"en":"es";top.replaceChildren();bar.replaceChildren();content.replaceChildren();foot.replaceChildren();
     top.append(group("brand",icon("logo"),make("span","","CotaCSS")),group("tools",
       glyph(english?"Español":"English","globe",()=>{english=!english;render()}),
       glyph(t("Cambiar de lado","Switch sides"),"side",()=>panel.classList.toggle("left")),
       glyph(t("Minimizar","Minimize"),"min",()=>minimize(true)),glyph(t("Cerrar · Esc","Close · Esc"),"close",close)));
-    for(const [id,title,ic] of [["inspect",t("Estilos","Styles"),"pointer"],["measure",t("Medir","Measure"),"ruler"],["palette",t("Paleta","Palette"),"colors"]]){
+    for(const [id,title,ic] of [["inspect",t("Estilos","Styles"),"pointer"],["measure",t("Medir","Measure"),"ruler"],["palette",t("Paleta","Palette"),"colors"],["page",t("Página","Page"),"code"]]){
       const b=btn(title,()=>change(id),ic);b.setAttribute("aria-pressed",String(mode===id));bar.append(b)
     }
-    if(mode==="palette")showPalette();
+    if(mode==="page")showPage();
+    else if(mode==="palette")showPalette();
     else if(!selected){
       content.append(group("empty",icon(mode==="measure"?"ruler":"pointer"),
         make("b","",mode==="measure"?t("Elige el primer elemento","Choose the first element"):t("Selecciona un elemento","Pick an element")),
@@ -498,7 +739,7 @@ function openInspector(){
   function draw(){
     for(const n of [outline,other,label,lx,ly,distance])n.hidden=true;
     pad.hidden=small||!picking;
-    if(small||mode==="palette")return;
+    if(small||mode==="palette"||mode==="page")return;
     if((selected&&!selected.isConnected)||(second&&!second.isConnected)){repick();return}
     const a=selected||hover;if(!a?.isConnected)return;
     const ar=a.getBoundingClientRect();mark(outline,ar);
@@ -525,12 +766,13 @@ function openInspector(){
   pad.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();choose(under(e.clientX,e.clientY))});
   wrap.addEventListener("click",e=>e.stopPropagation());
   addEventListener("scroll",schedule,{capture:true,passive:true,signal});
-  addEventListener("resize",()=>{if(selected?.isConnected&&!detail&&mode!=="palette")render();else schedule()},{signal});
+  addEventListener("resize",()=>{if(selected?.isConnected&&!detail&&mode!=="palette"&&mode!=="page")render();else schedule()},{signal});
   addEventListener("keydown",e=>{
     if(e.key==="Escape"&&!e.isComposing){e.preventDefault();e.stopPropagation();close()}
   },{capture:true,signal});
   addEventListener("pagehide",close,{once:true,signal});
-  render();return "cotacss-open"
+  if(demo&&location.hash==="#pagina")change("page");else render();
+  return "cotacss-open"
 })();
 
 }
